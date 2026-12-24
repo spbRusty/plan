@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f5f5f2">
+<title>План</title>
+<script>
+(function(){
+ const HASH="8623411c7f56ba877d9bcbf2dbd17c0aff2bbb50958b509e97cbc6d87ab354b6";
+ function closed(){document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><title>Доступ закрыт</title></head><body style="margin:0;background:#f5f5f2;color:#292a27;font:16px system-ui;display:grid;place-items:center;min-height:100vh"><main style="text-align:center;padding:24px"><h2 style="font-weight:600">Доступ закрыт</h2><p style="color:#777">Откройте страницу по личной ссылке.</p></main></body>'; }
+ window.PLAN_READY=(async()=>{
+  let allowed=false;try{allowed=sessionStorage.getItem("plan-access")==="1"}catch(e){}
+  if(allowed)return true;
+  const token=new URLSearchParams(location.search).get("access");
+  if(!token){closed();return false}
+  try{
+   const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));
+   const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+   if(hash===HASH){try{sessionStorage.setItem("plan-access","1")}catch(e){};return true}
+  }catch(e){}
+  closed();return false;
+ })();
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" hidden>
+<header class="top"><a class="brand" href="./">план<span>.</span></a><div class="top-right"><span id="today"></span><button id="theme" class="icon-btn" aria-label="Сменить тему">◐</button></div></header>
+<main>
+<section class="hero"><div><p class="eyebrow">ЛИЧНАЯ СИСТЕМА</p><h1>Дела, которые<br>двигают вперёд.</h1><p class="muted">Без спешки. По одному законченному шагу.</p></div><div class="summary"><div class="summary-num" id="done-count">0</div><div class="muted">выполнено</div><div class="progress"><i id="overall-progress"></i></div><div class="small muted" id="progress-label">0% общего плана</div></div></section>
+<nav class="tabs" aria-label="Разделы"><button class="tab active" data-tab="today">Сегодня</button><button class="tab" data-tab="all">Все дела</button><button class="tab" data-tab="projects">Проекты</button><button class="tab" data-tab="routine">Каждый день</button><button class="tab" data-tab="ideas">Идеи</button></nav>
+<section id="view"></section>
+<footer><span>План обновляется в этом браузере</span><button id="export" class="text-btn">Экспортировать данные ↓</button></footer>
+</main>
+</div>
+<script src="app.js"></script>
+</body></html>
